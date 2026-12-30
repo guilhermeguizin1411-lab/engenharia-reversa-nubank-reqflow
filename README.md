@@ -1,7 +1,7 @@
 ﻿# Engenharia Reversa de Produto — Nubank (Saldo Limpo & Módulo Investimentos)
 
 <p align="center">
-  <a href="https://guilhermeguizin1411-lab.github.io/engenharia-reversa-nubank-reqflow/" target="_blank">
+  <a href="https://engenharia-reversa-nubank.pages.dev/" target="_blank">
     <img src="https://img.shields.io/badge/▶_Abrir_Protótipo_Interativo-Ao_Vivo-820AD1?style=for-the-badge&logo=githubpages&logoColor=white" alt="Demo ao vivo" />
   </a>
   <img src="https://img.shields.io/badge/Trilha-13%20Semanas%20ReqFlow.br-0284C7?style=for-the-badge" alt="ReqFlow" />
@@ -10,7 +10,7 @@
 
 > **Estudo de caso prático e independente** desenvolvido ao longo de **13 semanas** na formação em Análise de Requisitos, Histórias de Usuário com IA e Gestão de Produtos (**ReqFlow.br**), aplicando engenharia reversa no ecossistema **Nubank** (*Conta Digital, Caixinhas e Investimentos*).
 >
-> 🔗 **Teste agora o protótipo navegável:** [https://guilhermeguizin1411-lab.github.io/engenharia-reversa-nubank-reqflow/](https://guilhermeguizin1411-lab.github.io/engenharia-reversa-nubank-reqflow/)
+> 🔗 **Teste agora o protótipo navegável:** [https://engenharia-reversa-nubank.pages.dev/](https://engenharia-reversa-nubank.pages.dev/)
 
 ---
 
