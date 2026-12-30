@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engenharia Reversa Nubank — Protótipo Interativo | Guilherme Matos</title>
+  <style>
+    :root {
+      --nu: #820AD1;
+      --nu-light: #A855F7;
+      --nu-glow: rgba(130, 10, 209, 0.35);
+      --bg: #09090F;
+      --surface: #12121D;
+      --surface-2: #1A1A2B;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --green: #22C55E;
+      --amber: #F59E0B;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top right, #1D0B33 0%, var(--bg) 45%); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .badge-nu { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--nu), var(--nu-light)); display: grid; place-items: center; font-weight: 800; font-size: 19px; box-shadow: 0 8px 24px var(--nu-glow); }
+    h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .header-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill-link { text-decoration: none; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; transition: 0.18s; }
+    .pill-link:hover { border-color: var(--nu-light); background: rgba(130, 10, 209, 0.18); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tab { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; transition: 0.18s; }
+    .tab.active { background: linear-gradient(135deg, var(--nu), #6D28D9); color: #fff; border-color: transparent; box-shadow: 0 6px 20px var(--nu-glow); }
+
+    .panel { display: none; animation: fade .2s ease; }
+    .panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(168, 85, 247, 0.18); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .tag.green { background: rgba(34, 197, 94, 0.15); color: #86EFAC; border-color: rgba(34, 197, 94, 0.35); }
+    .tag.amber { background: rgba(245, 158, 11, 0.15); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+    .muted { color: var(--muted); font-size: 0.87rem; }
+
+    .phone-box { background: linear-gradient(160deg, #1A0A2E 0%, #10101B 100%); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 24px; padding: 22px; }
+    .balance-label { font-size: 0.82rem; color: #C4B5FD; display: flex; justify-content: space-between; align-items: center; }
+    .balance-val { font-size: 2rem; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.6px; }
+    .balance-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+
+    .toggle-btn { cursor: pointer; background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .toggle-btn.on { background: var(--nu); border-color: var(--nu-light); }
+
+    .btn { cursor: pointer; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 0.88rem; transition: 0.18s; }
+    .btn-primary { background: linear-gradient(135deg, var(--nu), var(--nu-light)); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
+    input, select { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+    input:focus, select:focus { outline: none; border-color: var(--nu-light); }
+
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-top: 10px; }
+    .toast { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #BBF7D0; font-size: 0.86rem; display: none; }
+    .toast.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.38); color: #FDE68A; }
+    .toast.err { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.38); color: #FECACA; }
+
+    .insight-card { padding: 14px; border-radius: 14px; background: rgba(130, 10, 209, 0.12); border: 1px solid rgba(168, 85, 247, 0.3); margin-top: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi b { font-size: 1.25rem; color: #D8B4FE; display: block; }
+    .kpi span { font-size: 0.78rem; color: var(--muted); }
+    footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="badge-nu">Nu</div>
+        <div>
+          <h1>Engenharia Reversa Nubank — Protótipo Interativo</h1>
+          <div class="sub">Case Study de Análise de Requisitos &amp; Produto (13 Semanas · ReqFlow.br) — por Guilherme Matos</div>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="pill-link" href="https://github.com/guilhermeguizin1411-lab/engenharia-reversa-nubank-reqflow" target="_blank">Ver Documentação no GitHub</a>
+        <a class="pill-link" href="https://www.linkedin.com/in/guilherme-matos-profissional-ti/" target="_blank">LinkedIn</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="saldo">1. Saldo Limpo (HU 01–02)</button>
+      <button class="tab" data-tab="trava">2. Trava Anti-Impulso (HU 07)</button>
+      <button class="tab" data-tab="crud">3. Aportes Recorrentes (CRUD + BDD)</button>
+      <button class="tab" data-tab="ia">4. IA no Produto (PF / PJ) &amp; Roadmap</button>
+    </nav>
+
+    <!-- ABA 1: SALDO LIMPO -->
+    <section id="tab-saldo" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Configurar Entrada Automática <span class="tag">Must Have · HU 01</span></h2>
+          <p class="muted">Resolve a dor da "Ilusão de Saldo": separa contas fixas e metas automaticamente assim que o Pix do salário cai.</p>
+          <label for="inp-salario">Valor do Salário recebido (R$)</label>
+          <input id="inp-salario" type="number" value="3200" min="100" step="50" />
+          <label for="inp-fixas">Contas Fixas Reservadas (Aluguel, Luz, Internet — R$)</label>
+          <input id="inp-fixas" type="number" value="1450" min="0" step="50" />
+          <label for="inp-caixinha">Percentual automático para Caixinhas (%)</label>
+          <input id="inp-caixinha" type="number" value="15" min="0" max="80" />
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-simular-pix">Simular Pix do Salário</button>
+          </div>
+          <div id="toast-saldo" class="toast"></div>
+        </div>
+
+        <div class="phone-box">
+          <div class="balance-label">
+            <span id="lbl-modo">Saldo Limpo (Livre para gastar)</span>
+            <button class="toggle-btn on" id="btn-toggle-limpo">Ver Saldo Bruto</button>
+          </div>
+          <div class="balance-val" id="val-principal">R$ 1.270,00</div>
+          <div class="balance-sub" id="val-formula">Fórmula HU 02: Saldo Total (R$ 3.200,00) − Comprometido (R$ 1.930,00)</div>
+
+          <div class="row">
+            <div><b>Contas Fixas Reservadas</b><div class="muted">Protegido para débito automático (HU 03)</div></div>
+            <b id="out-fixas" style="color:#FCD34D;">R$ 1.450,00</b>
+          </div>
+          <div class="row">
+            <div><b>Caixinha Automática</b><div class="muted">Separado no momento da entrada</div></div>
+            <b id="out-caixinha" style="color:#86EFAC;">R$ 480,00</b>
+          </div>
+          <div class="row">
+            <div><b>Saldo Livre Real</b><div class="muted">Sem risco de gastar o dinheiro das contas</div></div>
+            <b id="out-livre" style="color:#C4B5FD;">R$ 1.270,00</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: TRAVA ANTI-IMPULSO -->
+    <section id="tab-trava" class="panel">
+      <div class="card">
+        <h2>Caixinhas com Trava Anti-Impulso <span class="tag amber">Could Have · HU 07</span></h2>
+        <p class="muted">Barreira comportamental contra resgates por impulso: ao ativar a trava em metas sérias, o resgate exige período de espera (2h ou 24h) antes da liberação.</p>
+        <div id="lista-caixinhas" style="margin-top:14px;"></div>
+        <div id="toast-trava" class="toast warn"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: CRUD APORTES RECORRENTES -->
+    <section id="tab-crud" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Programar / Editar Aporte Recorrente <span class="tag green">CRUD + BDD</span></h2>
+          <p class="muted">Implementação fiel aos critérios de aceite BDD da Semana 08 (validação de valor mínimo R$ 1,00 e confirmação com PIN de 4 dígitos).</p>
+          <input type="hidden" id="crud-edit-id" value="" />
+          <label for="crud-meta">Caixinha de destino</label>
+          <select id="crud-meta">
+            <option value="Reserva de Emergência">Reserva de Emergência</option>
+            <option value="Viagem de Fim de Ano">Viagem de Fim de Ano</option>
+            <option value="Investimento Renda Fixa">Investimento Renda Fixa</option>
+          </select>
+          <label for="crud-valor">Valor mensal (R$) — mínimo R$ 1,00</label>
+          <input id="crud-valor" type="number" value="250" step="10" />
+          <label for="crud-dia">Dia do mês</label>
+          <input id="crud-dia" type="number" value="5" min="1" max="28" />
+          <label for="crud-pin">Confirmação PIN (4 dígitos — demo: 1234)</label>
+          <input id="crud-pin" type="password" maxlength="4" placeholder="Digite 4 dígitos" />
+          <div style="margin-top:14px; display:flex; gap:10px;">
+            <button class="btn btn-primary" id="btn-crud-salvar">Salvar Aporte</button>
+            <button class="btn btn-soft" id="btn-crud-limpar">Limpar</button>
+          </div>
+          <div id="toast-crud" class="toast"></div>
+        </div>
+
+        <div class="card">
+          <h2>Agendamentos Ativos (Read / Update / Delete)</h2>
+          <p class="muted">Clique em Editar para alterar valor/data ou Cancelar para testar o fluxo de exclusão segura.</p>
+          <div id="lista-aportes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: IA NO PRODUTO & ROADMAP -->
+    <section id="tab-ia" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>IA no Produto — Visão PF &amp; PJ <span class="tag">Semanas 10–11</span></h2>
+          <div style="display:flex; gap:8px; margin:12px 0;">
+            <button class="toggle-btn on" id="btn-ia-pf">Pessoa Física (Investidor)</button>
+            <button class="toggle-btn" id="btn-ia-pj">Pessoa Jurídica (Empreendedor)</button>
+          </div>
+          <div id="ia-content"></div>
+        </div>
+
+        <div class="card">
+          <h2>Roadmap Estratégico &amp; KPIs do PRD</h2>
+          <div class="row"><div><b>NOW (Q1)</b><div class="muted">Open Finance, refinamento UX INVEST, coleta tNPS</div></div><span class="tag green">Agora</span></div>
+          <div class="row"><div><b>NEXT (Q2)</b><div class="muted">Motor IA de aportes proativos, Pix Programado, tradução do "financês"</div></div><span class="tag">Próximo</span></div>
+          <div class="row"><div><b>LATER (Q3+)</b><div class="muted">Chatbot educativo de carteira, Nu Jovem, ativos globais</div></div><span class="tag amber">Futuro</span></div>
+          <div class="kpi-grid">
+            <div class="kpi"><b>30%</b><span>Meta conversão alertas IA</span></div>
+            <div class="kpi"><b>&lt; 30s</b><span>Tempo setup da regra</span></div>
+            <div class="kpi"><b>99,99%</b><span>Meta uptime app</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Projeto acadêmico / estudo de caso independente (sem vínculo oficial com o Nubank) — desenvolvido durante 13 semanas na trilha ReqFlow.br por <b>Guilherme Matos Alexandre</b>.
+    </footer>
+  </div>
+
+  <script>
+    const fmt = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    // Navegação abas
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ABA 1: Saldo Limpo
+    let modoLimpo = true;
+    function atualizarSaldo(mostrarToast = false) {
+      const sal = Math.max(0, Number(document.getElementById("inp-salario").value) || 0);
+      const fixas = Math.max(0, Number(document.getElementById("inp-fixas").value) || 0);
+      const pct = Math.max(0, Math.min(80, Number(document.getElementById("inp-caixinha").value) || 0));
+      const caixinha = Math.round((sal * pct) / 100);
+      const comprometido = fixas + caixinha;
+      const livre = Math.max(0, sal - comprometido);
+
+      document.getElementById("out-fixas").textContent = fmt(fixas);
+      document.getElementById("out-caixinha").textContent = fmt(caixinha);
+      document.getElementById("out-livre").textContent = fmt(livre);
+
+      if (modoLimpo) {
+        document.getElementById("lbl-modo").textContent = "Saldo Limpo (Livre para gastar)";
+        document.getElementById("btn-toggle-limpo").textContent = "Ver Saldo Bruto";
+        document.getElementById("val-principal").textContent = fmt(livre);
+        document.getElementById("val-formula").textContent = `Fórmula HU 02: Total (${fmt(sal)}) − Comprometido (${fmt(comprometido)})`;
+      } else {
+        document.getElementById("lbl-modo").textContent = "Saldo Bruto Total (Misturado)";
+        document.getElementById("btn-toggle-limpo").textContent = "Ver Saldo Limpo";
+        document.getElementById("val-principal").textContent = fmt(sal);
+        document.getElementById("val-formula").textContent = `Atenção: ${fmt(comprometido)} já estão comprometidos com contas e metas.`;
+      }
+
+      if (mostrarToast) {
+        const t = document.getElementById("toast-saldo");
+        t.style.display = "block";
+        t.textContent = `Seu salário chegou e já organizamos tudo! ${fmt(fixas)} reservados para contas fixas e ${fmt(caixinha)} enviados para suas Caixinhas. Saldo Limpo disponível: ${fmt(livre)}.`;
+      }
+    }
+    document.getElementById("btn-simular-pix").addEventListener("click", () => atualizarSaldo(true));
+    document.getElementById("btn-toggle-limpo").addEventListener("click", () => { modoLimpo = !modoLimpo; atualizarSaldo(false); });
+    atualizarSaldo(false);
+
+    // ABA 2: Trava Anti-Impulso
+    const caixinhas = [
+      { id: 1, nome: "Reserva de Emergência", saldo: 2400, trava: true, horas: 24 },
+      { id: 2, nome: "Viagem de Fim de Ano", saldo: 850, trava: true, horas: 2 },
+      { id: 3, nome: "Gastos do Dia a Dia", saldo: 320, trava: false, horas: 0 },
+    ];
+    function renderCaixinhas() {
+      const box = document.getElementById("lista-caixinhas");
+      box.innerHTML = "";
+      caixinhas.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div>
+            <b>${c.nome}</b> · <span style="color:#86EFAC;font-weight:700;">${fmt(c.saldo)}</span>
+            <div class="muted">${c.trava ? `Trava Anti-Impulso ATIVA (espera de ${c.horas}h para resgate)` : "Resgate imediato liberado"}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-soft" data-act="toggle" data-id="${c.id}">${c.trava ? "Desativar Trava" : "Ativar Trava"}</button>
+            <button class="btn btn-primary" data-act="resgatar" data-id="${c.id}">Tentar Resgatar</button>
+          </div>`;
+        box.appendChild(div);
+      });
+      box.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          const item = caixinhas.find((x) => x.id === Number(b.dataset.id));
+          const toast = document.getElementById("toast-trava");
+          if (b.dataset.act === "toggle") {
+            item.trava = !item.trava;
+            if (item.trava && item.horas === 0) item.horas = 2;
+            renderCaixinhas();
+            toast.className = "toast";
+            toast.style.display = "block";
+            toast.textContent = `Modo Trava Anti-Impulso ${item.trava ? "ativado" : "desativado"} na Caixinha "${item.nome}".`;
+          } else {
+            toast.style.display = "block";
+            if (item.trava) {
+              toast.className = "toast warn";
+              toast.textContent = `Resgate bloqueado pela Trava Anti-Impulso (HU 07): seu dinheiro da "${item.nome}" estará disponível na conta em ${item.horas} horas. Você ainda pode cancelar o resgate se for um gasto por impulso.`;
+            } else {
+              toast.className = "toast";
+              toast.textContent = `Resgate imediato liberado para "${item.nome}" (${fmt(item.saldo)}).`;
+            }
+          }
+        });
+      });
+    }
+    renderCaixinhas();
+
+    // ABA 3: CRUD Aportes Recorrentes
+    let aportes = [
+      { id: 1, meta: "Reserva de Emergência", valor: 200, dia: 5 },
+      { id: 2, meta: "Viagem de Fim de Ano", valor: 150, dia: 10 },
+    ];
+    let nextId = 3;
+    const toastCrud = document.getElementById("toast-crud");
+
+    function renderAportes() {
+      const box = document.getElementById("lista-aportes");
+      box.innerHTML = aportes.length ? "" : '<p class="muted" style="margin-top:12px;">Nenhum aporte recorrente ativo.</p>';
+      aportes.forEach((a) => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div><b>${a.meta}</b><div class="muted">${fmt(a.valor)} · todo dia ${String(a.dia).padStart(2, "0")}</div></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-soft" data-edit="${a.id}">Editar</button>
+            <button class="btn btn-danger" data-del="${a.id}">Cancelar</button>
+          </div>`;
+        box.appendChild(div);
+      });
+      box.querySelectorAll("[data-edit]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const item = aportes.find((x) => x.id === Number(b.dataset.edit));
+          document.getElementById("crud-edit-id").value = item.id;
+          document.getElementById("crud-meta").value = item.meta;
+          document.getElementById("crud-valor").value = item.valor;
+          document.getElementById("crud-dia").value = item.dia;
+          document.getElementById("crud-pin").focus();
+        });
+      });
+      box.querySelectorAll("[data-del]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const item = aportes.find((x) => x.id === Number(b.dataset.del));
+          if (confirm(`Deseja realmente cancelar o débito automático mensal de ${fmt(item.valor)} em "${item.meta}"?`)) {
+            aportes = aportes.filter((x) => x.id !== item.id);
+            renderAportes();
+            toastCrud.className = "toast";
+            toastCrud.style.display = "block";
+            toastCrud.textContent = "Aporte recorrente cancelado com sucesso.";
+          }
+        });
+      });
+    }
+    document.getElementById("btn-crud-salvar").addEventListener("click", () => {
+      const id = document.getElementById("crud-edit-id").value;
+      const meta = document.getElementById("crud-meta").value;
+      const valor = Number(document.getElementById("crud-valor").value);
+      const dia = Number(document.getElementById("crud-dia").value);
+      const pin = document.getElementById("crud-pin").value.trim();
+
+      if (!Number.isFinite(valor) || valor < 1) {
+        toastCrud.className = "toast err";
+        toastCrud.style.display = "block";
+        toastCrud.textContent = "O valor mínimo para aporte é de R$ 1,00. (Critério BDD — Cenário 2)";
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        toastCrud.className = "toast warn";
+        toastCrud.style.display = "block";
+        toastCrud.textContent = "Informe o PIN de 4 dígitos para confirmar a operação com segurança.";
+        return;
+      }
+      if (id) {
+        const item = aportes.find((x) => x.id === Number(id));
+        if (item) { item.meta = meta; item.valor = valor; item.dia = dia; }
+        toastCrud.className = "toast";
+        toastCrud.style.display = "block";
+        toastCrud.textContent = `Aporte recorrente atualizado para ${fmt(valor)} (todo dia ${String(dia).padStart(2, "0")}).`;
+      } else {
+        aportes.push({ id: nextId++, meta, valor, dia });
+        toastCrud.className = "toast";
+        toastCrud.style.display = "block";
+        toastCrud.textContent = `Novo aporte recorrente criado: ${fmt(valor)} em "${meta}".`;
+      }
+      document.getElementById("crud-edit-id").value = "";
+      document.getElementById("crud-pin").value = "";
+      renderAportes();
+    });
+    document.getElementById("btn-crud-limpar").addEventListener("click", () => {
+      document.getElementById("crud-edit-id").value = "";
+      document.getElementById("crud-pin").value = "";
+    });
+    renderAportes();
+
+    // ABA 4: IA PF / PJ
+    const iaData = {
+      pf: `
+        <div class="insight-card">
+          <b>Hiper-personalização &amp; Aporte Proativo</b>
+          <p class="muted" style="margin-top:4px;">"Notamos que você economizou R$ 150,00 em transporte este mês. Que tal direcionar essa sobra para sua Caixinha de Renda Fixa rendendo 100% do CDI?"</p>
+        </div>
+        <div class="insight-card">
+          <b>Assistente Conversacional Educativo</b>
+          <p class="muted" style="margin-top:4px;">Traduz termos como CDB, LCI e taxa Selic em linguagem simples baseada na carteira real do cliente.</p>
+        </div>
+        <div class="insight-card">
+          <b>Segurança Invisível (Biometria Comportamental)</b>
+          <p class="muted" style="margin-top:4px;">Valida padrão de uso e reduz atrito em aportes de maior valor sem comprometer a proteção da conta.</p>
+        </div>`,
+      pj: `
+        <div class="insight-card">
+          <b>Categorização Automática (Zero Data Entry · OCR)</b>
+          <p class="muted" style="margin-top:4px;">Leitura automática de notas fiscais enviadas por foto, classificando despesas em Fornecedores, Impostos e Logística.</p>
+        </div>
+        <div class="insight-card">
+          <b>Alertas Preditivos de Fluxo de Caixa (Cashflow Insights)</b>
+          <p class="muted" style="margin-top:4px;">"Atenção: com base nos seus boletos agendados e recebimentos via Pix, seu caixa pode ficar negativo na próxima quinta-feira. Deseja simular organização de recebíveis?"</p>
+        </div>
+        <div class="insight-card">
+          <b>Suporte Antecipatório Contextual</b>
+          <p class="muted" style="margin-top:4px;">Detecta atrito na emissão de boletos/empréstimos e oferece guia na tela ou roteamento imediato com contexto completo.</p>
+        </div>`
+    };
+    const iaBox = document.getElementById("ia-content");
+    iaBox.innerHTML = iaData.pf;
+    document.getElementById("btn-ia-pf").addEventListener("click", () => {
+      document.getElementById("btn-ia-pf").classList.add("on");
+      document.getElementById("btn-ia-pj").classList.remove("on");
+      iaBox.innerHTML = iaData.pf;
+    });
+    document.getElementById("btn-ia-pj").addEventListener("click", () => {
+      document.getElementById("btn-ia-pj").classList.add("on");
+      document.getElementById("btn-ia-pf").classList.remove("on");
+      iaBox.innerHTML = iaData.pj;
+    });
+  </script>
+</body>
+</html>
